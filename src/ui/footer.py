@@ -13,6 +13,7 @@ from PyQt6.QtGui import QDesktopServices
 
 from ..pen import PenInfo
 from ..strings import tr
+from ..i18n import _
 
 class Footer(QWidget):
     def __init__(self, parent: Optional[QWidget] = None):
@@ -56,7 +57,7 @@ class Footer(QWidget):
         layout.setSpacing(16)
 
         # 1. 'Impressum & Datenschutz ↗' inside the orange wedge
-        self.imprint_btn = QLabel("Impressum & Datenschutz ↗")
+        self.imprint_btn = QLabel(_("Impressum & Datenschutz ↗"))
         self.imprint_btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.imprint_btn.setStyleSheet("""
             QLabel {
@@ -97,12 +98,12 @@ class Footer(QWidget):
         if pen:
             serial = pen.serial_number or "VC151481"
             fw = pen.firmware_version or "7GE022"
-            self.pen_serial_label.setText(f"tiptoi® Stift {serial}")
-            self.pen_fw_label.setText(f"Firmware-Version {fw}")
+            self.pen_serial_label.setText(_("tiptoi® Stift {serial}").format(serial=serial))
+            self.pen_fw_label.setText(_("Firmware-Version {fw}").format(fw=fw))
             self.pen_serial_label.setVisible(True)
             self.pen_fw_label.setVisible(True)
         else:
-            self.pen_serial_label.setText("Kein Stift verbunden")
+            self.pen_serial_label.setText(_("Kein Stift verbunden"))
             self.pen_fw_label.setText("")
             self.pen_serial_label.setVisible(True)
             self.pen_fw_label.setVisible(False)

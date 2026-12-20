@@ -9,6 +9,8 @@ import struct
 import subprocess
 from typing import Optional, List, Dict, Any
 
+from .i18n import _
+
 class InstalledProduct:
     def __init__(self, filename: str, path: str, gme_id: int, version: str, size_bytes: int):
         self.filename = filename
@@ -99,13 +101,13 @@ class PenInfo:
         """Returns human-readable generation name."""
         fw = self.firmware_descriptor.upper()
         if "REV1" in self.generation or fw.startswith("V00"):
-            return "Generation 1 (ohne Player)"
+            return _("Generation 1 (ohne Player)")
         elif "REV2" in self.generation or "REV3" in self.generation or "3202" in fw:
-            return "Generation 2 (mit Player)"
+            return _("Generation 2 (mit Player)")
         elif "3205" in self.mcu or "REV14" in self.generation or "WLAN" in fw or "7GE" in fw:
-            return "Generation 4 (tiptoi® WLAN)"
+            return _("Generation 4 (tiptoi® WLAN)")
         elif "3203" in self.mcu or "REV4" in self.generation or "REV5" in self.generation:
-            return "Generation 3 / 4"
+            return _("Generation 3 / 4")
         return f"tiptoi® ({self.generation})"
 
     @property

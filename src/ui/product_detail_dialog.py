@@ -14,6 +14,7 @@ from PyQt6.QtCore import Qt, QThread, pyqtSignal
 
 from ..api import TiptoiAPI
 from ..pen import PenInfo
+from ..i18n import _
 
 class DownloadThread(QThread):
     progress = pyqtSignal(int, int)  # current, total
@@ -38,9 +39,9 @@ class DownloadThread(QThread):
                 cancel_check=lambda: self._cancelled,
             )
             if ok:
-                self.finished.emit(True, "Erfolgreich heruntergeladen!")
+                self.finished.emit(True, _("Erfolgreich heruntergeladen!"))
             else:
-                self.finished.emit(False, "Download abgebrochen.")
+                self.finished.emit(False, _("Download abgebrochen."))
         except Exception as e:
             self.finished.emit(False, str(e))
 
@@ -63,7 +64,7 @@ class ProductDetailDialog(QDialog):
         self.assets_dir = assets_dir
         self.download_thread: Optional[DownloadThread] = None
 
-        self.setWindowTitle(product.get("name", "tiptoi® Produkt"))
+        self.setWindowTitle(product.get("name", _("tiptoi® Produkt")))
         self.setFixedSize(650, 480)
         self.setStyleSheet("""
             QDialog {
@@ -109,9 +110,9 @@ class ProductDetailDialog(QDialog):
                 )
                 self.cover_label.setPixmap(pixmap)
             else:
-                self.cover_label.setText("Lade Bild…")
+                self.cover_label.setText(_("Lade Bild…"))
         else:
-            self.cover_label.setText("Kein Bild")
+            self.cover_label.setText(_("Kein Bild"))
 
         left_layout.addWidget(self.cover_label)
         left_layout.addStretch()
@@ -141,7 +142,7 @@ class ProductDetailDialog(QDialog):
         age_from = self.product.get("ageFrom", 0)
         age_to = self.product.get("ageTo", 0)
         if age_from or age_to:
-            age_badge = QLabel(f"Alter: {age_from}-{age_to} Jahre")
+            age_badge = QLabel(_("Alter: {age_from}-{age_to} Jahre").format(age_from=age_from, age_to=age_to))
             age_badge.setStyleSheet("""
                 background-color: #e9ecef;
                 color: #495057;
@@ -154,7 +155,7 @@ class ProductDetailDialog(QDialog):
 
         pid = self.product.get("id", "")
         if pid:
-            id_badge = QLabel(f"Art.-Nr. {pid}")
+            id_badge = QLabel(_("Art.-Nr. {pid}").format(pid=pid))
             id_badge.setStyleSheet("""
                 background-color: #e9ecef;
                 color: #6c757d;
@@ -198,7 +199,7 @@ class ProductDetailDialog(QDialog):
         btn_layout = QHBoxLayout()
         btn_layout.setSpacing(12)
 
-        self.download_btn = QPushButton("Auf den Stift laden")
+        self.download_btn = QPushButton(_("Auf den Stift laden"))
         self.download_btn.setFixedHeight(40)
         self.download_btn.setStyleSheet("""
             QPushButton {
@@ -220,7 +221,7 @@ class ProductDetailDialog(QDialog):
         self.download_btn.clicked.connect(self.start_download)
         btn_layout.addWidget(self.download_btn)
 
-        close_btn = QPushButton("Schließen")
+        close_btn = QPushButton(_("Schließen"))
         close_btn.setFixedHeight(40)
         close_btn.setStyleSheet("""
             QPushButton {
@@ -247,21 +248,21 @@ class ProductDetailDialog(QDialog):
     def check_installed_status(self):
         if not self.pen:
             self.download_btn.setEnabled(False)
-            self.download_btn.setText("Kein Stift angeschlossen")
-            self.download_btn.setToolTip("Bitte tiptoi® Stift per USB verbinden")
+            self.download_btn.setText(_("Kein Stift angeschlossen"))
+            self.download_btn.setToolTip(_("Bitte tiptoi® Stift per USB verbinden"))
             return
 
         game_files = self.product.get("gameFiles", [])
         if not game_files:
             self.download_btn.setEnabled(False)
-            self.download_btn.setText("Keine Audiodatei verfügbar")
+            self.download_btn.setText(_("Keine Audiodatei verfügbar"))
             return
 
         target_file = game_files[0].get("fileName", "")
         installed_names = [p.filename.lower() for p in self.pen.installed_products]
         if target_file.lower() in installed_names:
             self.download_btn.setEnabled(False)
-            self.download_btn.setText("✓ Bereits auf dem Stift")
+            self.download_btn.setText(_("✓ Bereits auf dem Stift"))
             self.download_btn.setStyleSheet("""
                 QPushButton {
                     background-color: #0fb77b;
@@ -275,7 +276,7 @@ class ProductDetailDialog(QDialog):
             """)
         else:
             self.download_btn.setEnabled(True)
-            self.download_btn.setText("Auf den Stift laden")
+            self.download_btn.setText(_("Auf den Stift laden"))
 
     def start_download(self):
         if not self.pen:
@@ -296,7 +297,7 @@ class ProductDetailDialog(QDialog):
         self.download_btn.setEnabled(False)
         self.progress_bar.setValue(0)
         self.progress_bar.setVisible(True)
-        self.status_label.setText("Lade Audiodatei herunter…")
+        self.status_label.setText(_("Lade Audiodatei herunter…"))
         self.status_label.setVisible(True)
 
         self.download_thread = DownloadThread(self.api, url, dest_path)
@@ -310,12 +311,16 @@ class ProductDetailDialog(QDialog):
             self.progress_bar.setValue(pct)
             cur_mb = current / (1024 * 1024)
             tot_mb = total / (1024 * 1024)
-            self.status_label.setText(f"Übertrage auf Stift: {cur_mb:.1f} MB / {tot_mb:.1f} MB ({pct}%)")
+            self.status_label.setText(
+                _("Übertrage auf Stift: {cur_mb:.1f} MB / {tot_mb:.1f} MB ({pct}%)").format(
+                    cur_mb=cur_mb, tot_mb=tot_mb, pct=pct
+                )
+            )
 
     def on_download_finished(self, success: bool, message: str):
         self.progress_bar.setVisible(False)
         if success:
-            self.status_label.setText("✓ Erfolgreich übertragen!")
+            self.status_label.setText(_("✓ Erfolgreich übertragen!"))
             self.status_label.setStyleSheet("font-size: 12px; color: #0fb77b; font-weight: bold;")
             if self.pen:
                 self.pen.scan_installed_products()
@@ -324,11 +329,17 @@ class ProductDetailDialog(QDialog):
             self.product_installed.emit(self.product.get("id", ""))
             QMessageBox.information(
                 self, 
-                "Fertig", 
-                f"Die Audiodatei für '{self.product.get('name')}' wurde erfolgreich auf den tiptoi® Stift übertragen!"
+                _("Fertig"), 
+                _("Die Audiodatei für '{name}' wurde erfolgreich auf den tiptoi® Stift übertragen!").format(
+                    name=self.product.get("name")
+                )
             )
         else:
-            self.status_label.setText(f"Fehler: {message}")
+            self.status_label.setText(_("Fehler: {message}").format(message=message))
             self.status_label.setStyleSheet("font-size: 12px; color: #e02424;")
             self.download_btn.setEnabled(True)
-            QMessageBox.critical(self, "Download-Fehler", f"Konnte Datei nicht laden: {message}")
+            QMessageBox.critical(
+                self,
+                _("Download-Fehler"),
+                _("Konnte Datei nicht laden: {message}").format(message=message)
+            )
