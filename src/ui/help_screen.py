@@ -12,6 +12,7 @@ from PyQt6.QtGui import QPixmap, QDesktopServices
 from PyQt6.QtCore import Qt, QUrl
 
 from ..strings import tr
+from ..i18n import _
 
 class HelpScreen(QWidget):
     def __init__(self, assets_dir: str, parent: Optional[QWidget] = None):
@@ -25,7 +26,7 @@ class HelpScreen(QWidget):
         main_layout.setSpacing(10)
 
         # 1. Title
-        title_label = QLabel("Hilfe und Informationen")
+        title_label = QLabel(_("Hilfe und Informationen"))
         title_label.setStyleSheet("""
             QLabel {
                 color: #555555;
@@ -65,15 +66,15 @@ class HelpScreen(QWidget):
         """)
         tut_layout = QVBoxLayout(tut_frame)
 
-        tut_title = QLabel("So verbinden Sie Ihren tiptoi® Stift:")
+        tut_title = QLabel(_("So verbinden Sie Ihren tiptoi® Stift:"))
         tut_title.setStyleSheet("font-size: 14px; font-weight: bold; color: #231914;")
         tut_layout.addWidget(tut_title)
 
         steps = [
-            "1. Schalten Sie Ihren tiptoi® Stift ein (Einschalttaste drücken, bis die Melodie ertönt).",
-            "2. Schließen Sie das mitgelieferte USB-Kabel an den Stift und an Ihren Computer an.",
-            "3. Der Stift wird unter Linux automatisch als Wechselspeicher eingebunden und oben rechts als 'verbunden' angezeigt.",
-            "4. Wählen Sie im Reiter 'Audiodateien laden' das gewünschte Produkt aus und klicken Sie auf 'Laden'."
+            _("1. Schalten Sie Ihren tiptoi® Stift ein (Einschalttaste drücken, bis die Melodie ertönt)."),
+            _("2. Schließen Sie das mitgelieferte USB-Kabel an den Stift und an Ihren Computer an."),
+            _("3. Der Stift wird unter Linux automatisch als Wechselspeicher eingebunden und oben rechts als 'verbunden' angezeigt."),
+            _("4. Wählen Sie im Reiter 'Audiodateien laden' das gewünschte Produkt aus und klicken Sie auf 'Laden'.")
         ]
         for s in steps:
             lbl = QLabel(s)
@@ -94,14 +95,12 @@ class HelpScreen(QWidget):
             }
         """)
         linux_layout = QVBoxLayout(linux_frame)
-        linux_title = QLabel("Linux-Kompatibilitätshinweis")
+        linux_title = QLabel(_("Linux-Kompatibilitätshinweis"))
         linux_title.setStyleSheet("color: #166534; font-weight: bold; font-size: 13px;")
         linux_layout.addWidget(linux_title)
 
         linux_desc = QLabel(
-            "Diese Version des tiptoi® Managers läuft nativ unter Linux ohne Wine oder Virtualisierung. "
-            "Das FAT16/FAT32 Dateisystem des Stifts wird direkt über Standard-Linux-Systemaufrufe verwaltet. "
-            "Vor dem Abziehen des Kabels bitte immer die Auswerfen-Taste ⏏ drücken, damit alle Audiodaten sicher geschrieben werden."
+            _("Diese Version des tiptoi® Managers läuft nativ unter Linux ohne Wine oder Virtualisierung. Das FAT16/FAT32 Dateisystem des Stifts wird direkt über Standard-Linux-Systemaufrufe verwaltet. Vor dem Abziehen des Kabels bitte immer die Auswerfen-Taste ⏏ drücken, damit alle Audiodaten sicher geschrieben werden.")
         )
         linux_desc.setStyleSheet("color: #15803d; font-size: 11px;")
         linux_desc.setWordWrap(True)
@@ -119,15 +118,12 @@ class HelpScreen(QWidget):
             }
         """)
         legal_layout = QVBoxLayout(legal_frame)
-        legal_title = QLabel("Rechtlicher Hinweis: 1:1 Kopie & Urheberrecht")
+        legal_title = QLabel(_("Rechtlicher Hinweis: 1:1 Kopie & Urheberrecht"))
         legal_title.setStyleSheet("color: #92400e; font-weight: bold; font-size: 13px;")
         legal_layout.addWidget(legal_title)
 
         legal_desc = QLabel(
-            "Diese Linux-Anwendung ist eine rein technische und optische 1:1 Kopie der offiziellen Benutzeroberfläche. "
-            "Sämtliche Urheberrechte (Copyright) an allen verwendeten Grafik-, Bild- und Audio-Assets "
-            "(einschließlich Logos, Icons, Produktkatalog-Cover und Stiftmodelle) liegen allein und uneingeschränkt bei der Ravensburger Verlag GmbH. "
-            "tiptoi® und Ravensburger sind eingetragene Schutzmarken der Ravensburger Verlag GmbH."
+            _("Diese Linux-Anwendung ist eine rein technische und optische 1:1 Kopie der offiziellen Benutzeroberfläche. Sämtliche Urheberrechte (Copyright) an allen verwendeten Grafik-, Bild- und Audio-Assets (einschließlich Logos, Icons, Produktkatalog-Cover und Stiftmodelle) liegen allein und uneingeschränkt bei der Ravensburger Verlag GmbH. tiptoi® und Ravensburger sind eingetragene Schutzmarken der Ravensburger Verlag GmbH.")
         )
         legal_desc.setStyleSheet("color: #b45309; font-size: 11px;")
         legal_desc.setWordWrap(True)

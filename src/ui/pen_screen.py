@@ -15,6 +15,7 @@ from PyQt6.QtCore import Qt, pyqtSignal
 
 from ..pen import PenInfo, InstalledProduct
 from ..api import TiptoiAPI
+from ..i18n import _
 from .product_card import OriginalProductCard
 from .product_detail_dialog import ProductDetailDialog
 
@@ -59,7 +60,7 @@ class PenScreen(QWidget):
         self.main_layout.setSpacing(10)
 
         # 1. Section Title
-        self.title_label = QLabel("Dateien auf Ihrem Stift")
+        self.title_label = QLabel(_("Dateien auf Ihrem Stift"))
         self.title_label.setStyleSheet("""
             QLabel {
                 color: #555555;
@@ -125,7 +126,7 @@ class PenScreen(QWidget):
                 item.widget().deleteLater()
 
         if not self.current_pen:
-            empty_lbl = QLabel("Kein tiptoi® Stift verbunden.\nBitte verbinden Sie Ihren Stift über das USB-Kabel.")
+            empty_lbl = QLabel(_("Kein tiptoi® Stift verbunden.\nBitte verbinden Sie Ihren Stift über das USB-Kabel."))
             empty_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
             empty_lbl.setStyleSheet("color: #888888; font-size: 14px; padding: 40px;")
             self.grid_layout.addWidget(empty_lbl, 0, 0, 1, 4)
@@ -136,7 +137,7 @@ class PenScreen(QWidget):
         installed_files = self.current_pen.installed_products
 
         if not installed_files:
-            empty_lbl = QLabel("Keine Audiodateien auf dem Stift vorhanden.\nLaden Sie neue Dateien über den Reiter 'Audiodateien laden' herunter.")
+            empty_lbl = QLabel(_("Keine Audiodateien auf dem Stift vorhanden.\nLaden Sie neue Dateien über den Reiter 'Audiodateien laden' herunter."))
             empty_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
             empty_lbl.setStyleSheet("color: #888888; font-size: 14px; padding: 40px;")
             self.grid_layout.addWidget(empty_lbl, 0, 0, 1, 4)

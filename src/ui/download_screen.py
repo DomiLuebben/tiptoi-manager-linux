@@ -15,6 +15,7 @@ from PyQt6.QtCore import Qt, pyqtSignal
 
 from ..api import TiptoiAPI
 from ..pen import PenInfo
+from ..i18n import _
 from .product_card import OriginalProductCard
 
 class DownloadScreen(QWidget):
@@ -46,7 +47,7 @@ class DownloadScreen(QWidget):
         header_row = QHBoxLayout()
         header_row.setSpacing(16)
 
-        title_label = QLabel("Audiodateien laden")
+        title_label = QLabel(_("Audiodateien laden"))
         title_label.setStyleSheet("""
             QLabel {
                 color: #555555;
@@ -81,7 +82,7 @@ class DownloadScreen(QWidget):
         s_layout.addWidget(search_icon)
 
         self.search_input = QLineEdit()
-        self.search_input.setPlaceholderText("Titel oder Suchbegriff…")
+        self.search_input.setPlaceholderText(_("Titel oder Suchbegriff…"))
         self.search_input.setStyleSheet("border: none; background: transparent; font-size: 12px; color: #333333;")
         self.search_input.textChanged.connect(self.on_search_changed)
         s_layout.addWidget(self.search_input)
@@ -134,6 +135,17 @@ class DownloadScreen(QWidget):
         self.scroll_area.setWidget(self.grid_container)
         main_layout.addWidget(self.scroll_area)
 
+    def show_error(self, message: str):
+        """Displays a catalog loading error instead of an empty grid."""
+        while self.grid_layout.count():
+            item = self.grid_layout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+        lbl = QLabel(_("Der Produktkatalog konnte nicht geladen werden:\n{message}").format(message=message))
+        lbl.setStyleSheet("color: #888888; font-size: 13px; padding: 40px;")
+        lbl.setWordWrap(True)
+        self.grid_layout.addWidget(lbl, 0, 0, 1, 4)
+
     def on_search_changed(self, text: str):
         query = text.strip().lower()
         if not query:
@@ -154,7 +166,7 @@ class DownloadScreen(QWidget):
                 item.widget().deleteLater()
 
         if not self.filtered_products:
-            lbl = QLabel("Keine passenden tiptoi® Produkte gefunden.")
+            lbl = QLabel(_("Keine passenden tiptoi® Produkte gefunden."))
             lbl.setStyleSheet("color: #888888; font-size: 13px; padding: 40px;")
             self.grid_layout.addWidget(lbl, 0, 0, 1, 4)
             return

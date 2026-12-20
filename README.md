@@ -47,13 +47,17 @@ Diese native Linux-Version löst das Problem von Grund auf über native Linux-Sy
    - Auf dem Stift liegt eine versteckte Datei `.tiptoi.log` (64 Bytes strukturiert in 4 Blöcke à 16 Bytes: Seriennummer, Firmware-Descriptor, Sprache, MCU-Typ).
    - `.gme`-Dateien haben bei Offset `20` (4 Bytes Little-Endian Integer) ihre eindeutige Produkt-GME-ID und bei Offset `82` (8 Bytes ASCII) die Versionsnummer.
 
-2. **Ravensburger Cloud API**:
-   - **OAuth Token**: `POST https://oauth.ravensburger.com/oauth/token` mit `client_credentials`
-     - Client-ID: `tiptoi-manager-v2`
-     - Client-Secret: `CYmWkYyhY3traWuGd5cHcNV`
-   - **Katalog**: `GET https://ttapiv2.ravensburger.com/api/v2/catalog/de-DE` (340+ Produkte, Hörbücher & Lieder)
-   - **Konfiguration & Firmware**: `GET https://ttapiv2.ravensburger.com/api/v2/config/de-DE/WIN`
-   - **Audiodatei-Downloads**: Direkte, unverschlüsselte Cloudflare-CDN-URLs (`https://ravensburger.cloud/rvwebsite/rvDE/db/applications/...`)
+2. **Ravensburger Cloud API** (Stand: Manager 5.3):
+   - **Katalog**: `GET https://api.tiptoi.ravensburger.com/api/v2/catalog/de_DE`
+     (340 Produkte, 186 Hörbücher & Lieder; `fr_FR` liefert 81 Produkte)
+     - Wichtig: Das Locale-Format ist seit v5.3 **`de_DE`** (Unterstrich). Der alte Host
+       `ttapiv2.ravensburger.com` antwortet nur noch mit `{"error": "Unknown locale"}`.
+   - **Katalog & Audiodateien sind öffentlich** – für Katalog und `.gme`-Download wird **kein Token** benötigt.
+   - **Token (optional)**: `POST https://sso.ravensburger.de/token` – die alten Zugangsdaten
+     (`oauth.ravensburger.com`, Client `tiptoi-manager-v2`) werden von der neuen SSO nicht mehr akzeptiert.
+   - **Audiodatei-Downloads**: Direkte Cloudflare-CDN-URLs, im Katalog unter `gameFiles[].url`
+     (`https://files.tiptoi.ravensburger.cloud/applications/<Datei>.gme`)
+   - **Produktcover**: `https://ravensburger.cloud/images/produktseiten/<dimension>/<id>.jpg`
 
 3. **1:1 Design & Original-Assets**:
    - Alle 260 originalen hochauflösenden PNG-Sprites, Logos und Icons wurden direkt aus den Unity-Assets (`sharedassets0.assets`, `resources.assets`) extrahiert.
@@ -77,6 +81,10 @@ Diese native Linux-Version löst das Problem von Grund auf über native Linux-Sy
 - **Stift-Inhaltsverwaltung**: Zeigt alle auf dem Stift befindlichen `.gme`-Dateien mit Buchcover, Titel und Speichergröße an und ermöglicht das sichere Löschen.
 - **Sicheres Aushängen**: Eject-Button (⏏) für sicheres Trennen des Stifts (`sync` & `udisksctl unmount`).
 - **Katalog-Browsing & Filter**: Suche nach Namen, Altersgruppe und Serien/Kategorien.
+- **Sprachumschaltung (Deutsch / Français)**: über `~/.config/tiptoi-manager/config.json`
+  (`{"language": "fr"}`) oder `TIPTOI_MANAGER_LANG=fr` beim Start. Die Sprache bestimmt UI-Texte,
+  Logo (`logo_de.png` / `logo_fr.png`) und Katalog-Locale (`de_DE` / `fr_FR`) – die Manager-Sprache
+  bestimmt also, welche Hörspiele angeboten und auf den Stift geladen werden.
 
 ---
 
@@ -119,6 +127,48 @@ Im Projektverzeichnis ausführen:
 ```bash
 ./run.sh
 ```
+
+### Entwicklungsumgebung mit `mise`
+
+Für alle Distributionen ohne passende Systempakete liegt eine `mise.toml` bei
+(Python 3.11+ und eine projektlokale `.venv`):
+
+```bash
+mise trust          # einmalig: Konfiguration erlauben
+mise install        # Python installieren
+mise run install    # .venv anlegen, PyQt6 + requests installieren (requirements.txt)
+mise run            # App starten
+mise run check      # Syntax-Check (compileall)
+```
+
+### Sprache umstellen (Deutsch / Français)
+
+Der Sprachdialog des Originals fehlt bewusst (1:1-Oberfläche). Die Sprache wird beim Start aus der
+Konfiguration gelesen, ein Neustart der App genügt also:
+
+```bash
+mkdir -p ~/.config/tiptoi-manager
+echo '{ "language": "fr" }' > ~/.config/tiptoi-manager/config.json    # "de" oder "fr"
+```
+
+Alternativ ohne Datei, z. B. für einen Test:
+
+```bash
+TIPTOI_MANAGER_LANG=fr ./run.sh
+```
+
+Die Oberflächensprache bestimmt gleichzeitig das Katalog-Locale (`fr_FR` bzw. `de_DE`), also welche
+Hörspiele angeboten und auf den Stift geladen werden (Deutsch: 340 Produkte, Französisch: 81).
+Der Stift muss zur gewählten Sprache passen.
+
+### Stift wird nicht erkannt
+
+- **Kabel**: reine Lade-/Netzteilkabel haben keine Datenleitungen – ein Datenkabel verwenden.
+- Stift **einschalten** (der USB-Speicher wird erst im eingeschalteten Zustand bereitgestellt).
+- Möglichst **direkt am Rechner** anschließen, nicht über ein Dock oder einen Hub.
+- Prüfen: `lsusb` und `lsblk` müssen den Stift zeigen, danach erscheint er unter `/run/media/$USER/…`.
+- Wird der Stift eingebunden, aber nicht erkannt: `Optionen → 📁 Stift-Ordner manuell wählen…`.
+
 
 ---
 

@@ -16,6 +16,7 @@ from PyQt6.QtCore import Qt, QTimer, QThread, pyqtSignal
 from ..api import TiptoiAPI
 from ..pen import PenDetector, PenInfo
 from ..strings import tr
+from ..i18n import _, locale
 
 from .header import Header
 from .footer import Footer
@@ -81,7 +82,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.base_dir = base_dir
         self.assets_dir = os.path.join(base_dir, "assets")
-        self.api = TiptoiAPI(locale="de-DE")
+        self.api = TiptoiAPI(locale=locale())
         self.current_pen: Optional[PenInfo] = None
         self.catalog_data: Dict[str, Any] = {}
         self.nav_buttons = []
@@ -143,7 +144,7 @@ class MainWindow(QMainWindow):
 
         # Nav Button 0: Audiodateien laden (Purple)
         btn0 = NavButton(
-            0, "Audiodateien", "laden",
+            0, _("Audiodateien"), _("laden"),
             os.path.join(self.assets_dir, "nav_download_hi.png"),
             os.path.join(self.assets_dir, "nav_download_selected.png"),
             "#8d5494", self
@@ -154,7 +155,7 @@ class MainWindow(QMainWindow):
 
         # Nav Button 1: Produktkatalog ansehen (Teal)
         btn1 = NavButton(
-            1, "Produktkatalog", "ansehen",
+            1, _("Produktkatalog"), _("ansehen"),
             os.path.join(self.assets_dir, "nav_catalog_hi.png"),
             os.path.join(self.assets_dir, "nav_catalog_selected.png"),
             "#36a88b", self
@@ -165,7 +166,7 @@ class MainWindow(QMainWindow):
 
         # Nav Button 2: Stift und Inhalte verwalten (Orange)
         btn2 = NavButton(
-            2, "Stift und Inhalte", "verwalten",
+            2, _("Stift und Inhalte"), _("verwalten"),
             os.path.join(self.assets_dir, "nav_pen_hi.png"),
             os.path.join(self.assets_dir, "nav_pen_selected.png"),
             "#f7a800", self
@@ -176,7 +177,7 @@ class MainWindow(QMainWindow):
 
         # Nav Button 3: Hilfe und Informationen (Blue)
         btn3 = NavButton(
-            3, "Hilfe und", "Informationen",
+            3, _("Hilfe und"), _("Informationen"),
             os.path.join(self.assets_dir, "nav_help_hi.png"),
             os.path.join(self.assets_dir, "nav_help_selected.png"),
             "#4fa2b8", self
@@ -268,7 +269,8 @@ class MainWindow(QMainWindow):
         self.pen_screen.set_catalog(catalog)
 
     def on_catalog_error(self, err_msg: str):
-        pass
+        self.download_screen.show_error(err_msg)
+        self.catalog_screen.show_error(err_msg)
 
     def check_pen_connection(self):
         # Don't override simulated pen unless physical pen found
@@ -311,9 +313,8 @@ class MainWindow(QMainWindow):
         self.on_pen_selected(pen)
         QMessageBox.information(
             self,
-            "Test-Stift aktiviert",
-            f"Ein simulierter tiptoi® Stift (REV4) wurde im Test-Ordner erstellt:\n{mock_dir}\n\n"
-            "Sie können jetzt Audiodateien direkt herunterladen und testen!"
+            _("Test-Stift aktiviert"),
+            _("Ein simulierter tiptoi® Stift (REV4) wurde im Test-Ordner erstellt:\n{mock_dir}\n\nSie können jetzt Audiodateien direkt herunterladen und testen!").format(mock_dir=mock_dir)
         )
 
     def show_product_detail(self, product: Dict[str, Any]):

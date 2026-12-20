@@ -1,0 +1,34 @@
+# Development setup with mise (https://mise.jdx.dev)
+#
+#   mise trust          # once, to allow this config
+#   mise run install    # installs Python 3.14, creates .venv, installs PyQt6 + requests
+#   mise run            # starts the tiptoi Manager
+
+[tools]
+python = "3.14"
+
+[env]
+# Project-local virtualenv. mise puts it on PATH, so `python` inside every task
+# is the venv interpreter. It may create the venv via uv, which ships without
+# pip -- hence the ensurepip bootstrap in the install task.
+_.python.venv = { path = ".venv", create = true }
+
+[tasks.install]
+description = "Install runtime dependencies into .venv"
+run = """
+python -m pip --version >/dev/null 2>&1 || python -m ensurepip --upgrade
+python -m pip install -r requirements.txt
+"""
+
+[tasks.run]
+description = "Start the tiptoi Manager"
+depends = ["install"]
+run = "python main.py"
+
+[tasks.check]
+description = "Byte-compile all sources (quick smoke test)"
+run = "python -m compileall -q src main.py"
+
+[tasks.clean]
+description = "Remove the virtualenv and the download cache"
+run = "rm -rf .venv ~/.cache/tiptoi-manager"

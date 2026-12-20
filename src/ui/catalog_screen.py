@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, pyqtSignal
 
 from ..api import TiptoiAPI
+from ..i18n import _
 from .product_card import OriginalProductCard
 
 class CatalogScreen(QWidget):
@@ -38,7 +39,7 @@ class CatalogScreen(QWidget):
                 categories.add(series)
 
         self.category_combo.clear()
-        self.category_combo.addItem("Alle Kategorien")
+        self.category_combo.addItem(self.all_categories_label())
         for cat in sorted(categories):
             self.category_combo.addItem(cat)
 
@@ -53,7 +54,7 @@ class CatalogScreen(QWidget):
         header_row = QHBoxLayout()
         header_row.setSpacing(16)
 
-        title_label = QLabel("Produktkatalog ansehen")
+        title_label = QLabel(_("Produktkatalog ansehen"))
         title_label.setStyleSheet("""
             QLabel {
                 color: #555555;
@@ -68,7 +69,7 @@ class CatalogScreen(QWidget):
 
         # Category filter dropdown
         self.category_combo = QComboBox()
-        self.category_combo.addItem("Alle Kategorien")
+        self.category_combo.addItem(self.all_categories_label())
         self.category_combo.setFixedWidth(180)
         self.category_combo.setStyleSheet("""
             QComboBox {
@@ -140,13 +141,28 @@ class CatalogScreen(QWidget):
         self.scroll_area.setWidget(self.grid_container)
         main_layout.addWidget(self.scroll_area)
 
+    @staticmethod
+    def all_categories_label() -> str:
+        return _("Alle Kategorien")
+
     def on_filter_changed(self):
         cat = self.category_combo.currentText()
-        if cat == "Alle Kategorien":
+        if cat == self.all_categories_label():
             self.filtered_products = self.all_products
         else:
             self.filtered_products = [p for p in self.all_products if p.get("series") == cat]
         self.populate_grid()
+
+    def show_error(self, message: str):
+        """Displays a catalog loading error instead of an empty grid."""
+        while self.grid_layout.count():
+            item = self.grid_layout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+        lbl = QLabel(_("Der Produktkatalog konnte nicht geladen werden:\n{message}").format(message=message))
+        lbl.setStyleSheet("color: #888888; font-size: 13px; padding: 40px;")
+        lbl.setWordWrap(True)
+        self.grid_layout.addWidget(lbl, 0, 0, 1, 4)
 
     def populate_grid(self):
         while self.grid_layout.count():
@@ -155,7 +171,7 @@ class CatalogScreen(QWidget):
                 item.widget().deleteLater()
 
         if not self.filtered_products:
-            lbl = QLabel("Keine Produkte in dieser Kategorie gefunden.")
+            lbl = QLabel(_("Keine Produkte in dieser Kategorie gefunden."))
             lbl.setStyleSheet("color: #888888; font-size: 13px; padding: 40px;")
             self.grid_layout.addWidget(lbl, 0, 0, 1, 4)
             return
