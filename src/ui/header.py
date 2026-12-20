@@ -351,8 +351,12 @@ class Header(QWidget):
 
     def on_eject_clicked(self):
         if self.current_pen:
-            success, msg = self.current_pen.eject()
+            success = PenDetector.eject_pen(self.current_pen.mount_path)
             if success:
                 self.pen_ejected.emit()
             else:
-                QMessageBox.warning(self, "Trennen fehlgeschlagen", f"Stift konnte nicht getrennt werden:\n{msg}")
+                QMessageBox.warning(
+                    self,
+                    "Trennen fehlgeschlagen",
+                    f"Stift konnte nicht getrennt werden:\n{self.current_pen.mount_path}"
+                )
