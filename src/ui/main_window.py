@@ -268,7 +268,8 @@ class MainWindow(QMainWindow):
         self.pen_screen.set_catalog(catalog)
 
     def on_catalog_error(self, err_msg: str):
-        pass
+        self.download_screen.show_error(err_msg)
+        self.catalog_screen.show_error(err_msg)
 
     def check_pen_connection(self):
         # Don't override simulated pen unless physical pen found

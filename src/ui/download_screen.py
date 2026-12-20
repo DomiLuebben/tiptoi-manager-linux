@@ -134,6 +134,17 @@ class DownloadScreen(QWidget):
         self.scroll_area.setWidget(self.grid_container)
         main_layout.addWidget(self.scroll_area)
 
+    def show_error(self, message: str):
+        """Displays a catalog loading error instead of an empty grid."""
+        while self.grid_layout.count():
+            item = self.grid_layout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+        lbl = QLabel(f"Der Produktkatalog konnte nicht geladen werden:\n{message}")
+        lbl.setStyleSheet("color: #888888; font-size: 13px; padding: 40px;")
+        lbl.setWordWrap(True)
+        self.grid_layout.addWidget(lbl, 0, 0, 1, 4)
+
     def on_search_changed(self, text: str):
         query = text.strip().lower()
         if not query:
