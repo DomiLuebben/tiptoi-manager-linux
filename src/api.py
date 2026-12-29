@@ -13,64 +13,21 @@ CACHE_DIR = os.path.expanduser("~/.cache/tiptoi-manager")
 IMAGE_CACHE_DIR = os.path.join(CACHE_DIR, "images")
 
 class TiptoiAPI:
-    OAUTH_URL = "https://oauth.ravensburger.com/oauth/token"
-    BASE_URL = "https://ttapiv2.ravensburger.com/api/v2"
-    
-    CLIENT_ID = "tiptoi-manager-v2"
-    CLIENT_SECRET = "CYmWkYyhY3traWuGd5cHcNV"
+    # Endpoint used by the official tiptoi® Manager 5.3. The public catalog and
+    # config endpoints need no login when the locale uses an underscore
+    # (de_DE); "de-DE" is rejected with 401, the old ttapiv2/oauth hosts only
+    # return placeholder data.
+    BASE_URL = "https://api.tiptoi.ravensburger.com/api/v2"
 
-    def __init__(self, locale: str = "de-DE"):
-        self.locale = locale
-        self._access_token: Optional[str] = None
-        self._token_expiry: float = 0
+    def __init__(self, locale: str = "de_DE"):
+        self.locale = locale.replace("-", "_")
         os.makedirs(CACHE_DIR, exist_ok=True)
         os.makedirs(IMAGE_CACHE_DIR, exist_ok=True)
 
-    def get_token(self, force_refresh: bool = False) -> str:
-        """Obtains or reuses an OAuth Bearer token using client_credentials grant."""
-        if not force_refresh and self._access_token and time.time() < (self._token_expiry - 60):
-            return self._access_token
-
-        # Check cached token on disk
-        token_file = os.path.join(CACHE_DIR, "token.json")
-        if not force_refresh and os.path.exists(token_file):
-            try:
-                with open(token_file, "r") as f:
-                    data = json.load(f)
-                    if time.time() < (data.get("expiry", 0) - 60):
-                        self._access_token = data.get("access_token")
-                        self._token_expiry = data.get("expiry", 0)
-                        if self._access_token:
-                            return self._access_token
-            except Exception:
-                pass
-
-        resp = requests.post(
-            self.OAUTH_URL,
-            auth=(self.CLIENT_ID, self.CLIENT_SECRET),
-            data={"grant_type": "client_credentials"},
-            timeout=15,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-        self._access_token = data["access_token"]
-        expires_in = data.get("expires_in", 3600)
-        self._token_expiry = time.time() + expires_in
-
-        try:
-            with open(token_file, "w") as f:
-                json.dump({"access_token": self._access_token, "expiry": self._token_expiry}, f)
-        except Exception:
-            pass
-
-        return self._access_token
-
-    def _get_auth_headers(self) -> Dict[str, str]:
-        token = self.get_token()
+    def _get_headers(self) -> Dict[str, str]:
         return {
-            "Authorization": f"Bearer {token}",
             "Accept": "application/json",
-            "User-Agent": "tiptoi-manager/5.2 (Linux; Linux x86_64)",
+            "User-Agent": "tiptoi-manager/5.3 (Linux; Linux x86_64)",
         }
 
     def get_catalog(self, force_refresh: bool = False) -> Dict[str, Any]:
@@ -88,10 +45,7 @@ class TiptoiAPI:
 
         url = f"{self.BASE_URL}/catalog/{self.locale}"
         try:
-            resp = requests.get(url, headers=self._get_auth_headers(), timeout=20)
-            if resp.status_code == 401:
-                # Token expired, retry once
-                resp = requests.get(url, headers={"Authorization": f"Bearer {self.get_token(force_refresh=True)}"}, timeout=20)
+            resp = requests.get(url, headers=self._get_headers(), timeout=20)
             resp.raise_for_status()
             data = resp.json()
             with open(cache_file, "w", encoding="utf-8") as f:
@@ -107,7 +61,7 @@ class TiptoiAPI:
     def get_config(self, os_target: str = "WIN") -> Dict[str, Any]:
         """Fetches system configuration and latest firmware list."""
         url = f"{self.BASE_URL}/config/{self.locale}/{os_target}"
-        resp = requests.get(url, headers=self._get_auth_headers(), timeout=15)
+        resp = requests.get(url, headers=self._get_headers(), timeout=15)
         resp.raise_for_status()
         return resp.json()
 

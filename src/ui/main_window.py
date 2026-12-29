@@ -81,7 +81,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.base_dir = base_dir
         self.assets_dir = os.path.join(base_dir, "assets")
-        self.api = TiptoiAPI(locale="de-DE")
+        self.api = TiptoiAPI(locale="de_DE")
         self.current_pen: Optional[PenInfo] = None
         self.catalog_data: Dict[str, Any] = {}
         self.nav_buttons = []
